@@ -10,6 +10,18 @@ with your message, and write the IV in the clear at the head of
 the file. Anyone could implement it from memory in an afternoon,
 which was the point: strong crypto the public could own outright.
 
+CipherSaber also had a purpose beyond nostalgia: it was built
+for the 1990s crypto wars, when strong cryptography was treated
+as a munition and its export was restricted. A *specification*
+simple enough to reimplement from print could go where software
+could not. That is the contingency this repository exists for.
+If export restrictions on all software are ever reimposed,
+SPEC.md is written to be sufficient by itself — the complete
+Spritz pseudocode and the AEAD construction, with test vectors
+to prove a reimplementation right — and `reference/spritz.py`
+is an independent implementation written from that document
+alone, standing as evidence that it can in fact be done.
+
 Two things have not aged well. RC4's keystream is broken in
 practice, and CipherSaber has *no integrity protection at all* —
 flip a bit in a CipherSaber file and it decrypts, silently, to
@@ -43,7 +55,11 @@ saberspritz.go        the AEAD (cipher.AEAD-shaped), plus the
 spritz/               Spritz itself: State (Absorb, AbsorbStop,
                       Squeeze, Drip), Hash and MAC per the paper
 cmd/saberspritz/      a file tool in the CipherSaber tradition
-SPEC.md               the v1 construction, byte for byte
+SPEC.md               the v1 construction, byte for byte, and
+                      self-contained: all of Spritz is in it
+reference/spritz.py   an independent Python implementation
+                      written from SPEC.md alone; running it
+                      re-derives every test vector in the spec
 ```
 
 ## Library use
