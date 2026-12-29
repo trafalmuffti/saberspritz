@@ -82,10 +82,9 @@ is returned; no plaintext is released.
 - **Why a 16-byte tag?** 128 bits of forgery resistance, in line
   with common AEAD practice, at negligible cost.
 - **What this is not.** It is not CipherSaber-1 or -2 (no RC4
-  anywhere), not a standardized Spritz mode (the Spritz paper
-  sketches sponge AEAD usage but standardizes no wire format),
-  and not a vetted production cipher. See the warning in the
-  README.
+  anywhere), and not a standardized Spritz mode (the Spritz
+  paper sketches sponge AEAD usage but standardizes no wire
+  format).
 
 ## Test vector (v1)
 
