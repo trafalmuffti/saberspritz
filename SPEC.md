@@ -5,17 +5,102 @@ implementation can interoperate and so a silent change to the
 format is impossible: the test suite carries a v1 test vector
 (`TestVectorV1`) that fails if any step below changes.
 
-## Primitives
+## Why this document is self-contained
 
-Spritz with N = 256, exactly as in Figure 2 of Rivest & Schuldt,
-*Spritz — a spongy RC4-like stream cipher and hash function*
-(2014): `InitializeState`, `Absorb` (low nibble first),
-`AbsorbStop`, `Shuffle` (`Whip(512)`, `Crush`, `Whip(512)`,
-`Crush`, `Whip(512)`), `Drip` (`Update`, then `Output`), and
-`Squeeze`. The `spritz` package in this module is that
-transcription, and its stream-cipher mode is checked against a
-published test vector (key `000102…0f` over sixteen zero bytes
-gives `06256ff1baf8bbdc38dcc328c9bd21dc`).
+This specification is the whole design, on purpose. CipherSaber
+existed because 1990s export law treated strong cryptography as
+a munition: what could not be stopped was a *description* simple
+enough to reimplement from print. If software distribution is
+ever restricted that way again, this file — printed, carried,
+retyped — must be sufficient by itself to reconstruct
+SaberSpritz exactly, in any language, with no other reference.
+Accordingly, Spritz is specified in full below, not cited.
+(The design is Rivest & Schuldt's: *Spritz — a spongy RC4-like
+stream cipher and hash function*, 2014, Figure 2. The test
+vectors at the end of this document exist so a reimplementation
+can prove it got every step right.)
+
+## Spritz, complete
+
+State: a permutation `S` of the bytes `0..255`, and byte
+registers `i, j, k, z, a, w`. All arithmetic is modulo 256.
+`a` counts nibbles absorbed since the last Shuffle.
+
+```
+Initialize()
+    for v in 0..255: S[v] = v
+    i = j = k = z = a = 0
+    w = 1
+
+Update()
+    i = i + w
+    j = k + S[j + S[i]]
+    k = i + k + S[j]
+    swap S[i] and S[j]
+
+Output()
+    z = S[j + S[i + S[z + k]]]
+    return z
+
+Whip(r)                         // stir, discarding output
+    repeat r times: Update()
+    w = w + 2                   // next value coprime to 256
+
+Crush()
+    for v in 0..127:
+        if S[v] > S[255 - v]: swap S[v] and S[255 - v]
+
+Shuffle()
+    Whip(512); Crush(); Whip(512); Crush(); Whip(512)
+    a = 0
+
+AbsorbNibble(x)                 // x is one nibble, 0..15
+    if a == 128: Shuffle()
+    swap S[a] and S[128 + x]
+    a = a + 1
+
+AbsorbByte(b)
+    AbsorbNibble(b mod 16)      // low nibble first
+    AbsorbNibble(b div 16)
+
+Absorb(data)
+    for each byte b of data: AbsorbByte(b)
+
+AbsorbStop()
+    if a == 128: Shuffle()
+    a = a + 1
+
+Drip()
+    if a > 0: Shuffle()
+    Update()
+    return Output()
+
+Squeeze(n)                      // returns n bytes
+    for each output byte: Drip()
+```
+
+Sanity check for the sponge alone, before building anything on
+it: Initialize, Absorb the sixteen bytes `00 01 02 … 0f`, then
+Squeeze sixteen bytes. The result must be
+`06256ff1baf8bbdc38dcc328c9bd21dc` (equivalently: those bytes
+XORed with sixteen zero bytes are that key's stream cipher
+output on an all-zero input).
+
+Two derived functions, also from the paper, are used by the
+auxiliary test values at the end of this document (and the
+second by the command-line tool's passphrase key derivation).
+The output length `r` is a single byte, so `1 ≤ r ≤ 255`:
+
+```
+Hash(r, M)
+    Initialize(); Absorb(M); AbsorbStop(); AbsorbByte(r)
+    return Squeeze(r)
+
+MAC(r, K, M)
+    Initialize(); Absorb(K); AbsorbStop(); Absorb(M)
+    AbsorbStop(); AbsorbByte(r)
+    return Squeeze(r)
+```
 
 All multi-byte integers below are little-endian uint64.
 
