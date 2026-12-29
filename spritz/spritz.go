@@ -9,13 +9,9 @@
 // data is absorbed a nibble at a time and pseudorandom output is
 // squeezed out a byte ("drip") at a time.
 //
-// This package is a direct transcription of Figure 2 of the paper.
-// It is intended for study and for building constructions such as
-// the SaberSpritz AEAD in the parent package. Spritz has not seen
-// anywhere near the cryptanalysis that, say, SHA-3 or ChaCha have,
-// and known results (e.g. Banik's 2016 state-recovery work) are a
-// reason for caution: do not treat this as a vetted primitive for
-// protecting real secrets. See the README of the parent module.
+// This package is a direct transcription of Figure 2 of the paper,
+// and provides the building block for constructions such as the
+// SaberSpritz AEAD in the parent package.
 package spritz
 
 // N is the size of the permutation. This implementation fixes
