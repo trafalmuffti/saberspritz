@@ -33,14 +33,6 @@ squeezed out at the end. The full construction is pinned down in
 [SPEC.md](SPEC.md), with a test vector that fails if the format
 ever drifts.
 
-> **Honest warning.** This is a study piece in CipherSaber's
-> do-it-yourself spirit, not a production cipher. Spritz has had
-> far less cryptanalysis than the standard AEADs, and what exists
-> (e.g. Banik's state-recovery results on reduced/full Spritz,
-> 2016) counsels caution. For data that actually matters, use
-> `crypto/chacha20poly1305` or AES-GCM from the standard library.
-> SaberSpritz is for learning, interop with itself, and fun.
-
 Not wire-compatible with CipherSaber-1/-2: no RC4 remains.
 
 ## Layout
