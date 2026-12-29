@@ -25,12 +25,6 @@
 // It is NOT wire-compatible with CipherSaber-1 or CipherSaber-2:
 // a SaberSpritz message cannot be read by a CipherSaber program,
 // or vice versa.
-//
-// Honest warning: Spritz is a lightly analyzed design compared
-// with the standard AEADs in the Go standard library, and this
-// construction is a study piece in CipherSaber's original
-// do-it-yourself spirit. For data that matters, use
-// crypto/chacha20poly1305 or crypto/aes (GCM) instead.
 package saberspritz
 
 import (
