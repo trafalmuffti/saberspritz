@@ -128,7 +128,7 @@ Coverage: ~93% (AEAD), ~96% (spritz), ~64% (CLI). CI runs
 - A. Reinhold, *CipherSaber*.
   https://en.wikipedia.org/wiki/CipherSaber
 - S. Banik, *Cryptanalysis of the Full Spritz Stream Cipher*,
-  FSE 2016 — read before trusting Spritz with anything real.
+  FSE 2016.
 
 ## License
 
